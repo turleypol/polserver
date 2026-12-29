@@ -7,6 +7,11 @@
 	<version name="POL100.3.0">
 		<entry>
 			<date>12-29-2026</date>
+			<author>test:</author>
+			<change type="Fixed">even less</change>
+		</entry>
+		<entry>
+			<date>12-29-2026</date>
 			<author>testuser:</author>
 			<change type="Fixed">nothing</change>
 		</entry>
