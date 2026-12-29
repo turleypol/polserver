@@ -62,9 +62,10 @@ jobs:
               echo "If shards or scripts are affected, a maintainer can add a comment in this format:"
               echo "~~~~"
               echo "CHANGELOG <author>"
-              echo "Fixed: one line per entry, it is wrapped automatically"
+              echo "Fixed: the text is wrapped automatically"
               echo "Added: the tags are Added, Changed, Fixed, Removed, Note and Improved"
               echo "~~~~"
+              echo "Code keeps its line breaks in a \`\`\` block, or when indented deeper than the text."
             fi
           } > "$reply"
 
