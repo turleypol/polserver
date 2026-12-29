@@ -36,7 +36,7 @@ jobs:
             git fetch origin master
             git reset --hard origin/master
             rc=0
-            python3 doctools/addchangelog.py "$comments" "$(date +%m-%d-%Y)" || rc=$?
+            python3 doctools/addchangelog.py "$REPO" "$comments" "$(date +%m-%d-%Y)" || rc=$?
             if [ $rc -eq 2 ]; then
               echo "::notice::No CHANGELOG comment on PR #$PR"
               exit 0
