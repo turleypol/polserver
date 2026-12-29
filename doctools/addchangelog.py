@@ -3,32 +3,56 @@
 '''
 Inserts the latest CHANGELOG comment of a pull request at the top of core-changes.txt
 
-usage: addchangelog.py <comments file> <MM-DD-YYYY>
+usage: addchangelog.py <owner>/<repo> <comments file> <MM-DD-YYYY>
 
 The comments file is the output of
   gh api --paginate --slurp repos/<owner>/<repo>/issues/<number>/comments
 
-Exits with 2 if there is no CHANGELOG comment, and with 1 if it is invalid.
+Only comments of users with write access to the repository count. gh looks that up, so it needs
+to be logged in.
+
+Exits with 1 if the CHANGELOG comment is invalid, with 2 if there is none, and with 3 if the
+access of its author cannot be looked up.
 '''
 
 import json
 import os
 import re
+import subprocess
 import sys
 import textwrap
 
 TAGS = ('Added', 'Changed', 'Fixed', 'Removed', 'Note', 'Improved')
 INDENT = ' ' * 11
-MAINTAINERS = ('OWNER', 'MEMBER', 'COLLABORATOR')
 NO_COMMENT = 2
+LOOKUP_FAILED = 3
 
 
-def find_comment(path):
+def fail(code, message):
+    print(message, file=sys.stderr)
+    sys.exit(code)
+
+
+def has_write_access(repo, user):
+    # the API reports the maintain role as write, and triage as read
+    res = subprocess.run(['gh', 'api', 'repos/{}/collaborators/{}/permission'.format(repo, user),
+                          '--jq', '.permission'], capture_output=True, text=True)
+    if res.returncode == 0:
+        return res.stdout.strip() in ('admin', 'write')
+    if 'HTTP 404' in res.stderr:
+        return False
+    fail(LOOKUP_FAILED, 'Cannot look up the access of {}: {}'.format(user, res.stderr.strip()))
+
+
+def find_comment(repo, path):
     with open(path, encoding='utf-8') as f:
         pages = json.load(f)
-    found = [c['body'] for page in pages for c in page
-             if c['body'].startswith('CHANGELOG') and c['author_association'] in MAINTAINERS]
-    return found[-1] if found else None
+    comments = [c for page in pages for c in page if c['body'].startswith('CHANGELOG')]
+    for comment in reversed(comments):
+        # the user of a deleted account is null
+        if comment['user'] and has_write_access(repo, comment['user']['login']):
+            return comment['body']
+    return None
 
 
 def indent_of(line):
@@ -117,11 +141,10 @@ def format_entry(tag, first, lines):
 
 
 def main():
-    commentsfile, date = sys.argv[1:]
-    comment = find_comment(commentsfile)
+    repo, commentsfile, date = sys.argv[1:]
+    comment = find_comment(repo, commentsfile)
     if comment is None:
-        print('No CHANGELOG comment from a maintainer', file=sys.stderr)
-        sys.exit(NO_COMMENT)
+        fail(NO_COMMENT, 'No CHANGELOG comment from a user with write access')
     author, entries = parse(comment)
 
     block = ['{} {}:'.format(date, author)]

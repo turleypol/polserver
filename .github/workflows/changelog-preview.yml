@@ -40,7 +40,11 @@ jobs:
           reply="$RUNNER_TEMP/reply.md"
           gh api --paginate --slurp "repos/$REPO/issues/$PR/comments" > "$comments"
           rc=0
-          error=$(python3 doctools/addchangelog.py "$comments" "$(date +%m-%d-%Y)" 2>&1) || rc=$?
+          error=$(python3 doctools/addchangelog.py "$REPO" "$comments" "$(date +%m-%d-%Y)" 2>&1) || rc=$?
+          if [ $rc -gt 2 ]; then
+            echo "::error::$error"
+            exit $rc
+          fi
 
           {
             echo "$MARKER"
@@ -51,7 +55,7 @@ jobs:
               echo "~~~~"
             else
               if [ $rc -eq 2 ]; then
-                echo "⚠️ No changelog entry will be created: there is no CHANGELOG comment."
+                echo "⚠️ No changelog entry will be created: there is no CHANGELOG comment from a user with write access."
               else
                 echo "❌ No changelog entry will be created: the CHANGELOG comment is invalid."
                 echo "~~~~"
@@ -59,7 +63,7 @@ jobs:
                 echo "~~~~"
               fi
               echo
-              echo "If shards or scripts are affected, a maintainer can add a comment in this format:"
+              echo "If shards or scripts are affected, a user with write access can add a comment in this format:"
               echo "~~~~"
               echo "CHANGELOG <author>"
               echo "Fixed: the text is wrapped automatically"
