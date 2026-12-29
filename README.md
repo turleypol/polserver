@@ -110,3 +110,4 @@ To delete intermediate build files and clean the folder you can use the
 interective clean.py script.
 
 Test line for the changelog workflows.
+This line only exists to test the changelog workflow.
