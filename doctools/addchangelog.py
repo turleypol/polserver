@@ -109,7 +109,7 @@ def format_entry(tag, first, lines):
             out += wrap(' '.join(map(str.strip, block)), INDENT if out else '{:>9}: '.format(tag))
         else:
             for line in block:
-                line = INDENT + '  ' + line[code_indent:]
+                line = INDENT + line[code_indent:]
                 if looks_like_tag(line):
                     sys.exit('A code line cannot start with "word: ": ' + line.strip())
                 out.append(line)

@@ -29,8 +29,8 @@ jobs:
         run: |
           comments="$RUNNER_TEMP/comments.json"
           gh api --paginate --slurp "repos/$REPO/issues/$PR/comments" > "$comments"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "ChangeLog Bot"
+          git config user.email "changelog-bot@polserver.com"
           # another merge can move master between the fetch and the push
           for attempt in 1 2 3 4 5; do
             git fetch origin master
