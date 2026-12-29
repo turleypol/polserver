@@ -108,3 +108,5 @@ You will find the compiled files inside the `bin/` folder.
 
 To delete intermediate build files and clean the folder you can use the
 interective clean.py script.
+
+Test line for the changelog workflows.
